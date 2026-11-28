@@ -10,8 +10,10 @@ import {
 } from "../api";
 import { householdMonthKey } from "../lib/formatters";
 import { LoadingState } from "../components/feedback/LoadingState";
-import { MobileExpensesWorkspace } from "./expenses/MobileExpensesWorkspace";
-import { RecurringExpensesPanel } from "./expenses/RecurringExpensesPanel";
+import {
+  expenseEntriesForMonth,
+  HouseholdExpensesWorkspace,
+} from "./expenses/HouseholdExpensesWorkspace";
 import { ProductsWorkspace } from "./products/ProductsWorkspace";
 import { DeliveriesWorkspace } from "./deliveries/DeliveriesWorkspace";
 import { MonthlyBillsWorkspace } from "./bills/MonthlyBillsWorkspace";
@@ -117,7 +119,7 @@ export function WorkspaceContent(props: {
             {
               name: "Household Expenses" as Section,
               title: "Household expenses",
-              description: "Review and add manual expenses",
+              description: "Manage expenses, partial payments, and balances",
               icon: "↗",
             },
             {
@@ -249,9 +251,20 @@ export function WorkspaceContent(props: {
           onMonthChange={setSelectedMonth}
           onOpenAttendance={() => onNavigate("Staff & Attendance")}
         />
+      ) : active === "Household Expenses" ? (
+        <HouseholdExpensesWorkspace
+          entries={expenseEntriesForMonth(filtered, selectedMonth)}
+          allExpenses={entries.filter((entry) => entry.type === "expense")}
+          monthEntries={expenseEntriesForMonth(entries, selectedMonth)}
+          month={selectedMonth}
+          loading={entriesLoading}
+          onAdd={() => onStartAdd("Household Expenses")}
+          onEdit={onOpenEntry}
+          onRemove={onRemoveEntry}
+          onReload={onReloadEntries}
+        />
       ) : (
         <>
-          {active === "Household Expenses" && <RecurringExpensesPanel month={selectedMonth} onReload={onReloadEntries} />}
           <div className="desktop-expenses-flow">
             <section className="panel transactions-panel module-ledger">
               <div className="panel-heading">
@@ -280,7 +293,9 @@ export function WorkspaceContent(props: {
                 count={filtered.length}
               />
               {entriesLoading ? (
-                <LoadingState label={`Loading ${active.toLowerCase()}…`} />
+                <LoadingState
+                  label={`Loading ${String(active).toLowerCase()}…`}
+                />
               ) : (
                 <EntryTable
                   entries={filtered}
@@ -290,7 +305,6 @@ export function WorkspaceContent(props: {
               )}
             </section>
           </div>
-          <MobileExpensesWorkspace />
         </>
       )}
     </>

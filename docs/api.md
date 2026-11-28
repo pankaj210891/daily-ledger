@@ -64,14 +64,15 @@ Error envelope: `{ "error": { "code": "...", "message": "..." } }`
 
 All entry routes require `Authorization: Bearer <accessToken>`. The API derives the household from the verified token; clients do not send a household ID.
 
-| Method | Path           | Purpose                                                                  |
-| ------ | -------------- | ------------------------------------------------------------------------ |
-| GET    | `/entries`     | List up to 500 household entries, newest first; optional `?type=delivery | product | expense | bill | staff | attendance | salary` |
-| POST   | `/entries`     | Create an entry                                                          |
-| PATCH  | `/entries/:id` | Update editable fields on an entry                                       |
-| DELETE | `/entries/:id` | Delete an entry                                                          |
+| Method | Path                    | Purpose                                                                  |
+| ------ | ----------------------- | ------------------------------------------------------------------------ |
+| GET    | `/entries`              | List up to 500 household entries, newest first; optional `?type=delivery | product | expense | bill | staff | attendance | salary` |
+| POST   | `/entries`              | Create an entry                                                          |
+| PATCH  | `/entries/:id`          | Update editable fields on an entry                                       |
+| DELETE | `/entries/:id`          | Delete an entry                                                          |
+| POST   | `/entries/:id/payments` | Record a full or partial payment for a household expense                 |
 
-The current entry contract is intentionally generic: `type`, `name`, `category`, `amount`, `quantity`, `unit`, `date`, `dueDate`, `status`, and `notes`. It does not yet represent product rate history or schedules, delivery parts, leave policies, salary statements, recurring expenses, or payment allocations. The web app must not infer those financial rules from these generic fields.
+The base entry contract is `type`, `name`, `category`, `amount`, `quantity`, `unit`, `date`, `dueDate`, `status`, and `notes`. Expense entries also return `paidAmount`, `outstanding`, `paymentStatus` (`unpaid`, `partially_paid`, or `paid`), and `payments`. Expense payments require an amount in paise precision, a valid date, and an optional note; a payment cannot exceed the remaining balance. An expense with payment history cannot be deleted, and its amount cannot be reduced below payments already recorded. The web app must not infer product rate history or schedules, delivery parts, leave policies, or salary settlement rules from generic fields.
 
 Generic `/entries` remain available for legacy and manual records. They are stored separately and do not contribute to product-based monthly bills. Use `/products`, `/scheduled-deliveries`, and `/bills` for scheduled deliveries and calculated charges; those records retain product and rate history.
 
@@ -79,13 +80,13 @@ Generic `/entries` remain available for legacy and manual records. They are stor
 
 These routes require a bearer access token and derive the household from the verified token.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/recurring-expenses` | List the household's monthly expense policies |
-| POST | `/recurring-expenses` | Create a policy with name, amount, day of month, start date, optional end date, category and notes |
-| PATCH | `/recurring-expenses/:id` | Edit a policy or pause/resume it with `isActive` |
-| DELETE | `/recurring-expenses/:id` | Delete a policy; previously generated ledger entries remain |
-| POST | `/recurring-expenses/generate` | Idempotently create this month's upcoming expense entries (`{ "month": "YYYY-MM" }`) |
+| Method | Path                           | Purpose                                                                                            |
+| ------ | ------------------------------ | -------------------------------------------------------------------------------------------------- |
+| GET    | `/recurring-expenses`          | List the household's monthly expense policies                                                      |
+| POST   | `/recurring-expenses`          | Create a policy with name, amount, day of month, start date, optional end date, category and notes |
+| PATCH  | `/recurring-expenses/:id`      | Edit a policy or pause/resume it with `isActive`                                                   |
+| DELETE | `/recurring-expenses/:id`      | Delete a policy; previously generated ledger entries remain                                        |
+| POST   | `/recurring-expenses/generate` | Idempotently create this month's upcoming expense entries (`{ "month": "YYYY-MM" }`)               |
 
 Day 29–31 policies are scheduled on the last calendar day in shorter months. The start and optional end dates are inclusive. Paused policies are not generated. Generated future entries use the existing `expense` ledger type and `upcoming` status; entries due today or earlier use `pending`. Re-running preparation returns the existing occurrence instead of duplicating it, and moves an unpaid upcoming occurrence to pending after its date passes.
 

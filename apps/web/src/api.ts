@@ -82,6 +82,17 @@ export interface Entry {
   dueDate?: string;
   status: string;
   notes: string;
+  recurringExpenseId?: string;
+  paidAmount?: number;
+  outstanding?: number;
+  paymentStatus?: "unpaid" | "partially_paid" | "paid";
+  payments?: ExpensePayment[];
+}
+export interface ExpensePayment {
+  _id: string;
+  amount: number;
+  date: string;
+  note: string;
 }
 export interface EntryInput {
   type: string;
@@ -106,7 +117,10 @@ export interface RecurringExpensePolicy {
   notes: string;
   isActive: boolean;
 }
-export type RecurringExpenseInput = Omit<RecurringExpensePolicy, "_id" | "isActive"> & { isActive?: boolean };
+export type RecurringExpenseInput = Omit<
+  RecurringExpensePolicy,
+  "_id" | "isActive"
+> & { isActive?: boolean };
 export interface ProductSchedule {
   _id?: string;
   timeSlot: TimeSlot;
@@ -407,11 +421,47 @@ export const api = {
     ).data,
   deleteEntry: (id: string) =>
     request<void>(`/entries/${id}`, { method: "DELETE" }),
-  recurringExpenses: async () => (await request<{ data: RecurringExpensePolicy[] }>("/recurring-expenses")).data,
-  createRecurringExpense: async (input: RecurringExpenseInput) => (await request<{ data: RecurringExpensePolicy }>("/recurring-expenses", { method: "POST", body: JSON.stringify(input) })).data,
-  updateRecurringExpense: async (id: string, patch: Partial<RecurringExpenseInput>) => (await request<{ data: RecurringExpensePolicy }>(`/recurring-expenses/${id}`, { method: "PATCH", body: JSON.stringify(patch) })).data,
-  deleteRecurringExpense: (id: string) => request<void>(`/recurring-expenses/${id}`, { method: "DELETE" }),
-  generateRecurringExpenses: async (month: string) => (await request<{ data: { month: string; occurrences: Entry[]; count: number } }>("/recurring-expenses/generate", { method: "POST", body: JSON.stringify({ month }) })).data,
+  recordExpensePayment: async (
+    id: string,
+    input: { amount: number; date: string; note?: string },
+  ) =>
+    (
+      await request<{ data: Entry }>(`/entries/${id}/payments`, {
+        method: "POST",
+        body: JSON.stringify(input),
+      })
+    ).data,
+  recurringExpenses: async () =>
+    (await request<{ data: RecurringExpensePolicy[] }>("/recurring-expenses"))
+      .data,
+  createRecurringExpense: async (input: RecurringExpenseInput) =>
+    (
+      await request<{ data: RecurringExpensePolicy }>("/recurring-expenses", {
+        method: "POST",
+        body: JSON.stringify(input),
+      })
+    ).data,
+  updateRecurringExpense: async (
+    id: string,
+    patch: Partial<RecurringExpenseInput>,
+  ) =>
+    (
+      await request<{ data: RecurringExpensePolicy }>(
+        `/recurring-expenses/${id}`,
+        { method: "PATCH", body: JSON.stringify(patch) },
+      )
+    ).data,
+  deleteRecurringExpense: (id: string) =>
+    request<void>(`/recurring-expenses/${id}`, { method: "DELETE" }),
+  generateRecurringExpenses: async (month: string) =>
+    (
+      await request<{
+        data: { month: string; occurrences: Entry[]; count: number };
+      }>("/recurring-expenses/generate", {
+        method: "POST",
+        body: JSON.stringify({ month }),
+      })
+    ).data,
   auth: async (mode: "signup" | "signin", input: Record<string, string>) =>
     request<{
       data: {

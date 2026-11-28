@@ -183,6 +183,9 @@ function App() {
           active={active}
           entry={editing}
           initialType={formType}
+          initialDate={
+            active === "Household Expenses" ? `${selectedMonth}-01` : undefined
+          }
           products={entries.filter((entry) => entry.type === "product")}
           close={() => {
             setFormOpen(false);
@@ -194,8 +197,14 @@ function App() {
       {payingEntry && (
         <ConfirmDialog
           title={`Mark “${payingEntry.name}” as paid?`}
-          description={`This will save a paid status for ${money(payingEntry.amount)} in the household ledger. This operation isn’t a payment transfer.`}
-          confirmLabel="Mark as paid"
+          description={
+            payingEntry.type === "expense"
+              ? `This records a full payment of ${money(payingEntry.outstanding ?? payingEntry.amount - (payingEntry.paidAmount || 0))} for today.`
+              : `This will save a paid status for ${money(payingEntry.amount)} in the household ledger. This operation isn’t a payment transfer.`
+          }
+          confirmLabel={
+            payingEntry.type === "expense" ? "Record payment" : "Mark as paid"
+          }
           busy={paymentBusy}
           error={paymentError}
           onConfirm={() => void confirmMarkPaid()}

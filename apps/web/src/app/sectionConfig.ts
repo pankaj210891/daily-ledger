@@ -95,7 +95,7 @@ export const mobileHeadings: Record<
   "Household Expenses": {
     eyebrow: "FINANCES",
     title: "Household expenses",
-    subtitle: "One-time manual expenses for your household.",
+    subtitle: "Manage one-time and recurring expenses, payments, and balances.",
   },
   Reports: {
     eyebrow: "FINANCES",
