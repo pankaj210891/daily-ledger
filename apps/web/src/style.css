@@ -4028,91 +4028,6 @@ tr:last-child td {
   font-size: 12px;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  color: #e3ece5;
-  background: #111713;
-}
-:root[data-theme="dark"] body,
-:root[data-theme="dark"] .app-shell {
-  background: #111713;
-  color: #e3ece5;
-}
-:root[data-theme="dark"]
-  :is(
-    .sidebar,
-    .topbar,
-    .panel,
-    .stat-card,
-    .header-popover,
-    .quick-modal,
-    .mobile-more-account,
-    .settings-account-details,
-    .report-tabs,
-    .settings-radio-card,
-    .settings-toggle,
-    .mobile-month-picker,
-    .mobile-delivery-detail-panel,
-    .bill-product,
-    .scheduled-delivery-card,
-    .salary-statement-card,
-    .attendance-day-card
-  ) {
-  border-color: #34433a !important;
-  background-color: #1b251f !important;
-  color: #e3ece5 !important;
-}
-:root[data-theme="dark"]
-  :is(
-    h1,
-    h2,
-    h3,
-    h4,
-    p,
-    label,
-    td,
-    th,
-    strong,
-    small,
-    .breadcrumbs,
-    .page-subtitle,
-    .panel-heading,
-    .settings-section h2,
-    .settings-radio-card strong,
-    .settings-toggle strong,
-    .report-tabs button
-  ) {
-  color: #e3ece5;
-}
-:root[data-theme="dark"] :is(input, select, textarea) {
-  border-color: #3a4a40;
-  background-color: #141c17;
-  color: #e3ece5;
-}
-:root[data-theme="dark"]
-  :is(
-    .table-wrap,
-    .table-wrap table,
-    .table-wrap thead,
-    .table-wrap tbody,
-    .table-wrap tr
-  ) {
-  background-color: #1b251f;
-  color: #e3ece5;
-}
-:root[data-theme="dark"]
-  :is(.table-wrap td, .table-wrap th, .settings-account-details, .report-tabs) {
-  border-color: #34433a;
-}
-:root[data-theme="dark"] .report-tabs button.active {
-  background: #294735;
-  color: #d7efdc;
-}
-:root[data-theme="dark"] .settings-field input[readonly] {
-  background: #222e26;
-  color: #afbbb2;
-}
-
 @media (max-width: 720px) {
   .report-toolbar {
     align-items: stretch;
@@ -4136,69 +4051,6 @@ tr:last-child td {
   }
 }
 
-@media print {
-  @page {
-    margin: 14mm;
-  }
-  body {
-    background: #fff !important;
-    color: #111 !important;
-  }
-  .sidebar,
-  .topbar,
-  .welcome-row,
-  .dashboard-toolbar,
-  .mobile-month-picker,
-  .no-print {
-    display: none !important;
-  }
-  .main-area,
-  .page-content {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-  .reports-workspace {
-    display: block;
-  }
-  .report-print-area {
-    width: 100%;
-    color: #111 !important;
-  }
-  .report-print-heading {
-    display: block;
-    margin: 0 0 16px;
-  }
-  .report-print-heading span {
-    color: #46604d;
-    font-size: 9pt;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-  .report-print-heading h2 {
-    margin: 5px 0;
-    color: #15251a;
-    font-size: 18pt;
-  }
-  .report-print-heading small {
-    color: #57665b;
-    font-size: 9pt;
-  }
-  .panel,
-  .stat-card,
-  .report-data-panel {
-    break-inside: avoid;
-    box-shadow: none !important;
-    border-color: #cdd5ce !important;
-  }
-  .report-table {
-    min-width: 0;
-    font-size: 8pt;
-  }
-  .report-table th,
-  .report-table td {
-    padding: 6px;
-  }
-}
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -6103,5 +5955,407 @@ tr:last-child td {
   .expense-outstanding-action {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+/* Dark theme overrides stay last so later feature styles cannot reset them. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #18221c;
+  --surface-raised: #202c24;
+  --surface-muted: #26342b;
+  --page: #101712;
+  --text: #e5ede7;
+  --muted: #a5b1a8;
+  --border: #37483d;
+  --accent: #9bd4a6;
+  --accent-surface: #253d2d;
+  background: var(--page);
+  color: var(--text);
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .auth-screen,
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .main-area,
+:root[data-theme="dark"] .page-content,
+:root[data-theme="dark"] .mobile-main,
+:root[data-theme="dark"] .mobile-page {
+  background-color: var(--page) !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"]
+  :is(
+    .sidebar,
+    .topbar,
+    .panel,
+    .stat-card,
+    .table-wrap,
+    .header-popover,
+    .quick-modal,
+    .quick-add-menu,
+    .quick-option,
+    .mobile-bottom-nav,
+    .mobile-menu,
+    .mobile-more-card,
+    .mobile-more-account,
+    .mobile-month-picker,
+    .mobile-delivery-detail-panel,
+    .mobile-delivery-card,
+    .mobile-delivery-facts,
+    .mobile-expense-card,
+    .mobile-staff-card,
+    .mobile-attendance-card,
+    .mobile-holiday-card,
+    .mobile-recorded-part,
+    .scheduled-delivery-card,
+    .bill-product,
+    .domain-card,
+    .staff-card,
+    .salary-statement-card,
+    .attendance-day-card,
+    .attendance-day,
+    .search-box,
+    .settings-account-details,
+    .settings-section,
+    .settings-radio-card,
+    .settings-toggle,
+    .report-tabs,
+    .report-data-panel,
+    .expense-summary-grid article,
+    .legacy-records,
+    .legacy-record,
+    .attendance-counts > span,
+    .profile-panel,
+    .help-card,
+    .confirm-dialog,
+    .auth-card
+  ) {
+  border-color: var(--border) !important;
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"]
+  :is(
+    .table-wrap table,
+    .table-wrap thead,
+    .table-wrap tbody,
+    .table-wrap tr,
+    .report-table,
+    .report-table tbody,
+    .report-table tr
+  ) {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"]
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    p,
+    span,
+    b,
+    em,
+    label,
+    td,
+    th,
+    strong,
+    summary,
+    .breadcrumbs,
+    .top-profile-name,
+    .household-copy strong,
+    .profile-info strong,
+    .panel-heading,
+    .report-tabs button,
+    .settings-radio-card strong,
+    .settings-toggle strong,
+    .domain-card-title h3,
+    .bill-product-heading h3,
+    .mobile-delivery-card strong,
+    .mobile-staff-card strong
+  ) {
+  color: var(--text) !important;
+}
+:root[data-theme="dark"]
+  :is(
+    small,
+    .eyebrow,
+    .page-subtitle,
+    .panel-heading p,
+    .stat-label,
+    .stat-foot,
+    .muted-label,
+    .breadcrumbs span,
+    .household-copy span,
+    .profile-info span,
+    .settings-field small,
+    .settings-note,
+    .report-export-hint,
+    .domain-card-heading p,
+    .domain-card-schedule,
+    .expense-summary-grid span,
+    .expense-outstanding-list small,
+    .expense-payment-history small,
+    .loading-state
+  ) {
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"] :is(.empty-state, .date-cell, .sort-trigger span) {
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"] :is(input, select, textarea, .settings-field input) {
+  border-color: var(--border) !important;
+  background-color: #121a15 !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #89988e !important;
+}
+:root[data-theme="dark"] .settings-field input[readonly] {
+  background-color: var(--surface-muted) !important;
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"]
+  :is(
+    .button-secondary,
+    .table-pagination button,
+    .table-sort-mobile > button,
+    .ledger-filters select,
+    .table-sort-mobile select,
+    .report-entity-filter select,
+    .close-button
+  ) {
+  border-color: var(--border) !important;
+  background-color: var(--surface-raised) !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"] :is(.form-error, .api-error) {
+  border-color: #68413d !important;
+  background-color: #352422 !important;
+  color: #f0b8b0 !important;
+}
+:root[data-theme="dark"] .button-primary {
+  border-color: #3d7650 !important;
+  background-color: #326b45 !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] .button-primary:hover {
+  background-color: #3d7a51 !important;
+}
+:root[data-theme="dark"]
+  :is(.nav-item, .mobile-bottom-nav button, .mobile-menu button) {
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"]
+  :is(.nav-item.active, .mobile-bottom-nav button.active) {
+  background-color: var(--accent-surface) !important;
+  color: #c7f0ce !important;
+}
+:root[data-theme="dark"]
+  :is(.report-tabs button.active, .nav-item.active .nav-icon) {
+  background-color: var(--accent-surface) !important;
+  color: #c7f0ce !important;
+}
+:root[data-theme="dark"]
+  :is(
+    .table-wrap td,
+    .table-wrap th,
+    .report-table td,
+    .report-table th,
+    .table-pagination,
+    .attendance-day,
+    .profile-row,
+    .salary-due-row,
+    .mobile-recorded-part
+  ) {
+  border-color: var(--border) !important;
+}
+:root[data-theme="dark"] :is(.status, .status-badge, .salary-due-status) {
+  border-color: transparent !important;
+  background-color: #29352c !important;
+  color: #dce8de !important;
+}
+:root[data-theme="dark"]
+  :is(
+    .status-paid,
+    .status-present,
+    .status-recorded,
+    .status-fully_delivered
+  ) {
+  background-color: #234333 !important;
+  color: #aee2bc !important;
+}
+:root[data-theme="dark"]
+  :is(.status-pending, .status-upcoming, .status-partially_delivered) {
+  background-color: #463923 !important;
+  color: #f3d18b !important;
+}
+:root[data-theme="dark"]
+  :is(.status-absent, .status-cancelled, .status-skipped, .status-unpaid) {
+  background-color: #472b2a !important;
+  color: #f2b4ad !important;
+}
+:root[data-theme="dark"]
+  :is(.green, .blue, .orange, .purple, .household-avatar, .quick-option-icon) {
+  background-color: var(--surface-muted) !important;
+  color: var(--accent) !important;
+}
+:root[data-theme="dark"]
+  :is(.quick-option:hover, .nav-item:hover, .report-tabs button:hover) {
+  background-color: var(--surface-muted) !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"]
+  :is(
+    .help-card,
+    .session-notice,
+    .feature-limit,
+    .settings-notice,
+    .success-message
+  ) {
+  border-color: var(--border) !important;
+  background-color: var(--surface-raised) !important;
+  color: var(--text) !important;
+}
+:root[data-theme="dark"]
+  :is(.trend-chart text, .chart-y, .chart-legend, .chart-label) {
+  fill: var(--muted) !important;
+  color: var(--muted) !important;
+}
+:root[data-theme="dark"] .chart-gridlines i {
+  background-color: var(--border) !important;
+}
+
+@media (max-width: 720px) {
+  .report-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .report-toolbar > .button {
+    justify-content: center;
+    min-height: 44px;
+  }
+  .report-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    overflow: visible;
+  }
+  .report-tabs button {
+    min-width: 0;
+    min-height: 42px;
+    padding-inline: 5px;
+    white-space: normal;
+  }
+  .report-filters {
+    display: grid;
+    gap: 10px;
+  }
+  .report-filters .ledger-filters {
+    align-items: center;
+    margin-top: 0;
+  }
+  .report-entity-filter {
+    display: grid;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .report-entity-filter select {
+    width: 100%;
+    min-height: 42px;
+  }
+  .report-data-panel {
+    padding: 14px;
+  }
+  .report-data-panel > .panel-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .report-data-panel > .panel-heading h2 {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .report-data-panel > .panel-heading p {
+    line-height: 1.5;
+  }
+  .report-data-panel .reminder-count {
+    flex: 0 0 auto;
+  }
+  .report-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .report-stat-grid .stat-card {
+    min-width: 0;
+    height: auto;
+    min-height: 120px;
+    padding: 12px;
+  }
+  .report-stat-grid .stat-value {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  .report-subheading {
+    margin: 18px 0 9px;
+  }
+  .report-table-wrap {
+    overflow: visible;
+  }
+  .report-table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .report-table thead {
+    display: none;
+  }
+  .report-table tbody {
+    display: grid;
+    gap: 10px;
+  }
+  .report-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+    border: 1px solid #e4eae4;
+    border-radius: 9px;
+  }
+  .report-table tbody td {
+    display: grid;
+    align-content: start;
+    min-width: 0;
+    padding: 10px;
+    border-right: 1px solid #e8ede8;
+    border-bottom: 1px solid #e8ede8;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 12px;
+  }
+  .report-table tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+  .report-table tbody td::before {
+    content: attr(data-label);
+    margin-bottom: 5px;
+    color: #7a887d;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .report-table tbody td:last-child,
+  .report-table tbody tr td:nth-child(2n + 1) {
+    border-right: 0;
+  }
+  :root[data-theme="dark"] .report-table tbody tr {
+    border-color: var(--border);
+  }
+  :root[data-theme="dark"] .report-table tbody td {
+    border-color: var(--border) !important;
+  }
+  :root[data-theme="dark"] .report-table tbody td::before {
+    color: var(--muted);
   }
 }

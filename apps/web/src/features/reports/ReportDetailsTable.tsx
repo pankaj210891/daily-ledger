@@ -37,7 +37,9 @@ export function ReportDetailsTable({
           {rows.map((row) => (
             <tr key={row.key}>
               {row.cells.map((cell, index) => (
-                <td key={`${row.key}-${index}`}>{cell}</td>
+                <td key={`${row.key}-${index}`} data-label={headings[index]}>
+                  {cell}
+                </td>
               ))}
             </tr>
           ))}

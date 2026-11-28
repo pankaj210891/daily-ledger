@@ -11,6 +11,7 @@
     "@daily-ledger/data": "^0.1.1",
     "@daily-ledger/shared": "^0.1.0",
     "@tanstack/react-query": "^5.0.0",
+    "jspdf": "^4.2.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

@@ -12,9 +12,8 @@ import { LoadingState } from "../../components/feedback/LoadingState";
 import type { Section } from "../../app/sectionConfig";
 import { ReportDetailsTable, ReportTableRow } from "./ReportDetailsTable";
 import { useReportData } from "./useReportData";
+import { buildReportPdfTables, ReportView } from "./buildReportPdfTables";
 
-type ReportView =
-  "overview" | "deliveries" | "expenses" | "attendance" | "salary" | "payments";
 const reportViews: Array<{ id: ReportView; label: string }> = [
   { id: "overview", label: "Overview" },
   { id: "deliveries", label: "Deliveries" },
@@ -204,7 +203,7 @@ export function MonthlyReport({
   const reportLoading = loading || report.loading;
   const reportCount =
     view === "overview"
-      ? monthEntries.length
+      ? visibleEntries.length
       : view === "deliveries"
         ? filteredDeliveries.length
         : view === "expenses"
@@ -213,12 +212,7 @@ export function MonthlyReport({
             ? filteredAttendance.length
             : view === "salary"
               ? filteredSalaries.length
-              : paymentHistoryRows(
-                  monthEntries,
-                  report.data.salaries,
-                  month,
-                  "all",
-                ).length;
+              : paymentRows.length;
   const entityOptions =
     view === "deliveries"
       ? [
@@ -254,6 +248,32 @@ export function MonthlyReport({
       ? sum
       : sum + entry.amount;
   }, 0);
+  const exportTables = buildReportPdfTables({
+    view,
+    visibleEntries,
+    filteredBillProducts,
+    filteredDeliveries,
+    filteredExpenses,
+    filteredAttendance,
+    filteredSalaries,
+    staffNames,
+    paymentRows,
+  });
+
+  const handleExportPdf = () => {
+    void import("./exportReportPdf").then(({ exportReportPdf }) => {
+      exportReportPdf({
+        title: `${selectedLabel} report`,
+        period: monthTitle(month),
+        filename: `daily-ledger-${view}-${month}`,
+        summary: [
+          `Records included: ${reportCount}`,
+          `Full-month recorded outflow: ${money(outflow)}`,
+        ],
+        tables: exportTables,
+      });
+    });
+  };
 
   return (
     <section className="reports-workspace">
@@ -276,7 +296,8 @@ export function MonthlyReport({
         </div>
         <button
           className="button button-secondary"
-          onClick={() => window.print()}
+          onClick={handleExportPdf}
+          disabled={reportLoading}
         >
           Export PDF
         </button>
@@ -517,8 +538,8 @@ export function MonthlyReport({
         )}
       </div>
       <p className="report-export-hint no-print">
-        Choose “Save as PDF” in your browser’s print dialog to download this
-        report.
+        Downloads the selected report for {monthTitle(month)} with the current
+        filters applied.
       </p>
     </section>
   );
