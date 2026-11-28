@@ -134,12 +134,14 @@ export function useLedgerApp() {
     }
     return total + entry.amount;
   }, 0);
-  const reportEntries = useMemo(
-    () => filtered.filter((e) => householdMonthKey(e.date) === selectedMonth),
-    [filtered, selectedMonth],
-  );
   const notifications = entries
-    .filter((e) => ["pending", "upcoming"].includes(e.status))
+    .filter((entry) => ["pending", "upcoming"].includes(entry.status))
+    .filter((entry) => {
+      const isPayment = ["bill", "expense", "salary"].includes(entry.type);
+      return isPayment
+        ? (session.settings?.reminders.upcomingPayments ?? true)
+        : (session.settings?.reminders.pendingEntries ?? true);
+    })
     .slice(0, 5);
   const startAdd = (section = active, initialType?: string) => {
     setActive(section);
@@ -267,6 +269,9 @@ export function useLedgerApp() {
     user: session.user,
     userEmail: session.userEmail,
     householdId: session.householdId,
+    settings: session.settings,
+    settingsLoading: session.settingsLoading,
+    saveSettings: session.saveSettings,
     loading: session.loading,
     entriesLoading,
     error,
@@ -306,7 +311,6 @@ export function useLedgerApp() {
     filtered,
     monthEntries,
     spend,
-    reportEntries,
     notifications,
   };
 }

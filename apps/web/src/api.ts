@@ -106,6 +106,21 @@ export interface EntryInput {
   status?: string;
   notes?: string;
 }
+export interface AccountSettings {
+  name: string;
+  email: string;
+  householdId: string;
+  theme: "light" | "dark";
+  reminders: {
+    pendingEntries: boolean;
+    upcomingPayments: boolean;
+  };
+}
+export type AccountSettingsPatch = Partial<
+  Pick<AccountSettings, "name" | "theme">
+> & {
+  reminders?: Partial<AccountSettings["reminders"]>;
+};
 export interface RecurringExpensePolicy {
   _id: string;
   name: string;
@@ -692,5 +707,14 @@ export const api = {
     request<{ data: { name: string; email: string; householdId: string } }>(
       "/auth/me",
     ),
+  settings: async () =>
+    (await request<{ data: AccountSettings }>("/settings")).data,
+  updateSettings: async (patch: AccountSettingsPatch) =>
+    (
+      await request<{ data: AccountSettings }>("/settings", {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      })
+    ).data,
   signout: () => request<void>("/auth/signout", { method: "POST" }),
 };

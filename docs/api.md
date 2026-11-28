@@ -11,6 +11,15 @@ All endpoints are under `/api/v1`.
 | POST   | `/auth/signout` | Refresh cookie | Revoke session           |
 | GET    | `/auth/me`      | Bearer         | Current account          |
 
+## Account settings
+
+These routes require a bearer access token and return settings scoped to the authenticated account.
+
+| Method | Path        | Purpose                                                                                                    |
+| ------ | ----------- | ---------------------------------------------------------------------------------------------------------- |
+| GET    | `/settings` | Read profile name, theme, and in-app reminder preferences                                                  |
+| PATCH  | `/settings` | Update profile name, theme (`light` or `dark`), and pending-entry or upcoming-payment reminder preferences |
+
 ## Products, schedules, deliveries and bills
 
 These routes require `Authorization: Bearer <accessToken>` and derive the household from the token.

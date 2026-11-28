@@ -3872,6 +3872,333 @@ tr:last-child td {
   font-size: 11px;
   line-height: 1.6;
 }
+.reports-workspace {
+  display: grid;
+  gap: 12px;
+}
+.report-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.report-tabs {
+  display: flex;
+  gap: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px;
+  border: 1px solid #e8ede8;
+  border-radius: 10px;
+  background: #fff;
+}
+.report-tabs button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #6b786e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.report-tabs button.active {
+  background: #eaf3ec;
+  color: #245c39;
+  font-weight: 700;
+}
+.report-print-heading {
+  display: none;
+}
+.report-data-panel {
+  min-width: 0;
+}
+.report-table-wrap {
+  overflow-x: auto;
+}
+.report-table {
+  min-width: 720px;
+}
+.report-export-hint {
+  margin: 0;
+  color: #7f8c82;
+  font-size: 11px;
+}
+.report-empty-state {
+  margin: 14px 0 4px;
+}
+.settings-workspace {
+  display: grid;
+  gap: 14px;
+}
+.settings-form {
+  display: grid;
+  gap: 14px;
+}
+.settings-section {
+  display: grid;
+  gap: 15px;
+}
+.settings-section h2 {
+  margin: 0;
+  color: #25392c;
+  font:
+    700 16px Manrope,
+    sans-serif;
+}
+.settings-section > div:first-child p {
+  margin: 5px 0 0;
+  color: #7f8c82;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.settings-field {
+  display: grid;
+  gap: 6px;
+  color: #55635a;
+  font-size: 11px;
+  font-weight: 700;
+}
+.settings-field input {
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #dfe6e0;
+  border-radius: 8px;
+  background: #fff;
+  color: #24382b;
+}
+.settings-field input[readonly] {
+  background: #f4f6f3;
+  color: #77837a;
+}
+.settings-field small,
+.settings-radio-card small,
+.settings-toggle small {
+  color: #89958c;
+  font-size: 10px;
+  font-weight: 400;
+}
+.settings-choice-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.settings-radio-card,
+.settings-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e5ebe5;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.settings-radio-card input,
+.settings-toggle input {
+  margin: 2px 0 0;
+  accent-color: #2d7044;
+}
+.settings-radio-card span,
+.settings-toggle span {
+  display: grid;
+  gap: 4px;
+}
+.settings-radio-card strong,
+.settings-toggle strong {
+  color: #34463a;
+  font-size: 11px;
+}
+.settings-note {
+  margin: -4px 0 0;
+  color: #7f8c82;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.success-message {
+  padding: 11px 13px;
+  border: 1px solid #cfe3d2;
+  border-radius: 8px;
+  background: #eff8f0;
+  color: #2c6940;
+  font-size: 12px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e3ece5;
+  background: #111713;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app-shell {
+  background: #111713;
+  color: #e3ece5;
+}
+:root[data-theme="dark"]
+  :is(
+    .sidebar,
+    .topbar,
+    .panel,
+    .stat-card,
+    .header-popover,
+    .quick-modal,
+    .mobile-more-account,
+    .settings-account-details,
+    .report-tabs,
+    .settings-radio-card,
+    .settings-toggle,
+    .mobile-month-picker,
+    .mobile-delivery-detail-panel,
+    .bill-product,
+    .scheduled-delivery-card,
+    .salary-statement-card,
+    .attendance-day-card
+  ) {
+  border-color: #34433a !important;
+  background-color: #1b251f !important;
+  color: #e3ece5 !important;
+}
+:root[data-theme="dark"]
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    label,
+    td,
+    th,
+    strong,
+    small,
+    .breadcrumbs,
+    .page-subtitle,
+    .panel-heading,
+    .settings-section h2,
+    .settings-radio-card strong,
+    .settings-toggle strong,
+    .report-tabs button
+  ) {
+  color: #e3ece5;
+}
+:root[data-theme="dark"] :is(input, select, textarea) {
+  border-color: #3a4a40;
+  background-color: #141c17;
+  color: #e3ece5;
+}
+:root[data-theme="dark"]
+  :is(
+    .table-wrap,
+    .table-wrap table,
+    .table-wrap thead,
+    .table-wrap tbody,
+    .table-wrap tr
+  ) {
+  background-color: #1b251f;
+  color: #e3ece5;
+}
+:root[data-theme="dark"]
+  :is(.table-wrap td, .table-wrap th, .settings-account-details, .report-tabs) {
+  border-color: #34433a;
+}
+:root[data-theme="dark"] .report-tabs button.active {
+  background: #294735;
+  color: #d7efdc;
+}
+:root[data-theme="dark"] .settings-field input[readonly] {
+  background: #222e26;
+  color: #afbbb2;
+}
+
+@media (max-width: 720px) {
+  .report-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .report-toolbar > .button {
+    justify-content: center;
+  }
+  .report-tabs {
+    width: 100%;
+  }
+  .report-tabs button {
+    min-height: 40px;
+  }
+  .settings-actions {
+    display: grid;
+  }
+  .settings-actions .button {
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .sidebar,
+  .topbar,
+  .welcome-row,
+  .dashboard-toolbar,
+  .mobile-month-picker,
+  .no-print {
+    display: none !important;
+  }
+  .main-area,
+  .page-content {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .reports-workspace {
+    display: block;
+  }
+  .report-print-area {
+    width: 100%;
+    color: #111 !important;
+  }
+  .report-print-heading {
+    display: block;
+    margin: 0 0 16px;
+  }
+  .report-print-heading span {
+    color: #46604d;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .report-print-heading h2 {
+    margin: 5px 0;
+    color: #15251a;
+    font-size: 18pt;
+  }
+  .report-print-heading small {
+    color: #57665b;
+    font-size: 9pt;
+  }
+  .panel,
+  .stat-card,
+  .report-data-panel {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #cdd5ce !important;
+  }
+  .report-table {
+    min-width: 0;
+    font-size: 8pt;
+  }
+  .report-table th,
+  .report-table td {
+    padding: 6px;
+  }
+}
 .status-badge {
   display: inline-flex;
   align-items: center;

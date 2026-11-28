@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   api,
+  AccountSettings,
+  AccountSettingsPatch,
   clearSessionMarker,
   getToken,
   hadSession,
@@ -15,6 +17,36 @@ export function useSession() {
   const [householdId, setHouseholdId] = useState("");
   const [loading, setLoading] = useState(true);
   const [authNotice, setAuthNotice] = useState("");
+  const [settings, setSettings] = useState<AccountSettings | null>(null);
+  const [settingsLoading, setSettingsLoading] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings?.theme || "light";
+  }, [settings]);
+
+  useEffect(() => {
+    if (!user) {
+      setSettings(null);
+      setSettingsLoading(false);
+      return;
+    }
+    let active = true;
+    setSettingsLoading(true);
+    void api
+      .settings()
+      .then((result) => {
+        if (active) setSettings(result);
+      })
+      .catch(() => {
+        if (active) setSettings(null);
+      })
+      .finally(() => {
+        if (active) setSettingsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const authenticate = useCallback(
     (name: string, email: string, nextHouseholdId: string) => {
@@ -50,8 +82,18 @@ export function useSession() {
       setUser("");
       setUserEmail("");
       setHouseholdId("");
+      setSettings(null);
       setAuthNotice("");
     }
+  }
+
+  async function saveSettings(patch: AccountSettingsPatch) {
+    const updated = await api.updateSettings(patch);
+    setSettings(updated);
+    setUser(updated.name);
+    setUserEmail(updated.email);
+    setHouseholdId(updated.householdId);
+    return updated;
   }
 
   useEffect(() => {
@@ -81,9 +123,12 @@ export function useSession() {
     householdId,
     loading,
     authNotice,
+    settings: settings || undefined,
+    settingsLoading,
     setAuthNotice,
     authenticate,
     expireSession,
     signOut,
+    saveSettings,
   };
 }

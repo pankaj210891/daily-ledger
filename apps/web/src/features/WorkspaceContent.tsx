@@ -1,6 +1,8 @@
 import { Dispatch, SetStateAction } from "react";
 import {
   AttendanceRecord,
+  AccountSettings,
+  AccountSettingsPatch,
   Entry,
   MonthlyBill,
   Product,
@@ -19,8 +21,7 @@ import { DeliveriesWorkspace } from "./deliveries/DeliveriesWorkspace";
 import { MonthlyBillsWorkspace } from "./bills/MonthlyBillsWorkspace";
 import { StaffWorkspace } from "./staff/StaffWorkspace";
 import { SalaryWorkspace } from "./staff/SalaryWorkspace";
-import { MonthlyReport } from "./reports/MonthlyReport";
-import { StatusFilter } from "./reports/MonthlyReport";
+import { MonthlyReport, StatusFilter } from "./reports/MonthlyReport";
 import { SettingsWorkspace } from "./settings/SettingsWorkspace";
 import { EntryTable } from "./entries/EntryTable";
 import { featureLimitations } from "./dashboard/DashboardWidgets";
@@ -32,6 +33,9 @@ export function WorkspaceContent(props: {
   user: string;
   userEmail: string;
   householdId: string;
+  settings?: AccountSettings;
+  settingsLoading: boolean;
+  onSaveSettings: (patch: AccountSettingsPatch) => Promise<AccountSettings>;
   selectedMonth: string;
   setSelectedMonth: (month: string) => void;
   spend: number;
@@ -47,7 +51,6 @@ export function WorkspaceContent(props: {
   onRetryOverview: () => void;
   entries: Entry[];
   filtered: Entry[];
-  reportEntries: Entry[];
   entriesLoading: boolean;
   statusFilter: string;
   onStatusChange: (value: string) => void;
@@ -68,6 +71,9 @@ export function WorkspaceContent(props: {
     user,
     userEmail,
     householdId,
+    settings,
+    settingsLoading,
+    onSaveSettings,
     selectedMonth,
     setSelectedMonth,
     spend,
@@ -83,7 +89,6 @@ export function WorkspaceContent(props: {
     onRetryOverview,
     entries,
     filtered,
-    reportEntries,
     entriesLoading,
     statusFilter,
     onStatusChange,
@@ -180,6 +185,9 @@ export function WorkspaceContent(props: {
           filtered={filtered}
           entriesLoading={entriesLoading}
           onNavigate={onNavigate}
+          showUpcomingPaymentReminders={
+            settings?.reminders.upcomingPayments ?? true
+          }
           onMarkPaid={onMarkPaid}
           showAllActivity={showAllActivity}
           setShowAllActivity={setShowAllActivity}
@@ -189,7 +197,7 @@ export function WorkspaceContent(props: {
         />
       ) : active === "Reports" ? (
         <MonthlyReport
-          entries={reportEntries}
+          entries={entries}
           month={selectedMonth}
           loading={entriesLoading}
           statusFilter={statusFilter}
@@ -203,6 +211,9 @@ export function WorkspaceContent(props: {
           user={user}
           email={userEmail}
           householdId={householdId}
+          settings={settings}
+          loading={settingsLoading}
+          onSave={onSaveSettings}
           onSignOut={() => void onSignOut()}
         />
       ) : active === "Products & Rates" ? (

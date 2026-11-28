@@ -40,6 +40,7 @@ type OverviewWorkspaceProps = {
   onOpenEntry: (entry: Entry) => void;
   onRemoveEntry: (entry: Entry) => void;
   onReloadEntries: () => Promise<void>;
+  showUpcomingPaymentReminders: boolean;
 };
 
 export function OverviewWorkspace({
@@ -63,6 +64,7 @@ export function OverviewWorkspace({
   onOpenEntry,
   onRemoveEntry,
   onReloadEntries,
+  showUpcomingPaymentReminders,
 }: OverviewWorkspaceProps) {
   return (
     <>
@@ -190,7 +192,9 @@ export function OverviewWorkspace({
           staff={staff}
           onView={onNavigate}
         />
-        <UpcomingPayments entries={entries} onPay={onMarkPaid} />
+        {showUpcomingPaymentReminders && (
+          <UpcomingPayments entries={entries} onPay={onMarkPaid} />
+        )}
       </div>
       <section className="panel mobile-delivery-status">
         <div className="panel-heading">

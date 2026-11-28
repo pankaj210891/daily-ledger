@@ -1,4 +1,4 @@
-import { Entry } from "./api";
+import { AccountSettings, Entry } from "./api";
 import { money } from "./lib/formatters";
 import { LoadingState } from "./components/feedback/LoadingState";
 import { ConfirmDialog } from "./components/ui/ConfirmDialog";
@@ -33,6 +33,9 @@ function App() {
     authenticate,
     userEmail,
     householdId,
+    settings,
+    settingsLoading,
+    saveSettings,
     loading,
     entriesLoading,
     error,
@@ -71,7 +74,6 @@ function App() {
     filtered,
     monthEntries,
     spend,
-    reportEntries,
     notifications,
   } = useLedgerApp();
   if (loading)
@@ -140,6 +142,9 @@ function App() {
             user={user}
             userEmail={userEmail}
             householdId={householdId}
+            settings={settings}
+            settingsLoading={settingsLoading}
+            onSaveSettings={saveSettings}
             selectedMonth={selectedMonth}
             setSelectedMonth={setSelectedMonth}
             spend={spend}
@@ -155,7 +160,6 @@ function App() {
             onRetryOverview={reloadOverview}
             entries={entries}
             filtered={filtered}
-            reportEntries={reportEntries}
             entriesLoading={entriesLoading}
             statusFilter={statusFilter}
             onStatusChange={setStatusFilter}
