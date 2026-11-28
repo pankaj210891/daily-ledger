@@ -10,7 +10,7 @@ export function UpcomingPayments({
 }) {
   const today = householdDateKey(new Date());
   const upcoming = entries
-    .filter((e) => e.type === "bill" || e.type === "salary")
+    .filter((e) => ["bill", "salary", "expense"].includes(e.type))
     .filter(
       (e) =>
         e.status !== "paid" &&
@@ -27,8 +27,8 @@ export function UpcomingPayments({
     <section className="panel reminders-panel">
       <div className="panel-heading">
         <div>
-          <h2>Manual upcoming payments</h2>
-          <p>Bills and salary entries not yet marked paid</p>
+          <h2>Upcoming payments</h2>
+          <p>Bills, expenses, and salary entries with a balance due</p>
         </div>
         <span className="reminder-count">{upcoming.length} due</span>
       </div>
@@ -40,13 +40,27 @@ export function UpcomingPayments({
               <div className="upcoming-copy">
                 <strong>{e.name}</strong>
                 <small>
-                  {e.type === "salary" ? "Salary" : e.category} ·{" "}
-                  {dateLabel(e.dueDate || e.date)}
+                  {e.type === "salary"
+                    ? "Salary"
+                    : e.type === "expense"
+                      ? e.recurringExpenseId
+                        ? "Recurring expense"
+                        : "Expense"
+                      : e.category}{" "}
+                  · {dateLabel(e.dueDate || e.date)}
                 </small>
               </div>
               <div className="upcoming-total">
-                <strong>{money(e.amount)}</strong>
-                <button onClick={() => onPay(e)}>Mark paid</button>
+                <strong>
+                  {money(
+                    e.type === "expense"
+                      ? (e.outstanding ?? e.amount - (e.paidAmount || 0))
+                      : e.amount,
+                  )}
+                </strong>
+                <button onClick={() => onPay(e)}>
+                  {e.type === "expense" ? "Record payment" : "Mark paid"}
+                </button>
               </div>
             </div>
           ))}

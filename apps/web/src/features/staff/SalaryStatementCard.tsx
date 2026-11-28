@@ -105,6 +105,10 @@ export function SalaryStatementCard({
           ? `Finalized ${new Date(line.finalizedAt!).toLocaleDateString("en-IN")}. Salary and attendance snapshot is locked.`
           : "Review attendance and deductions before finalizing. Future attendance must be complete."}
       </p>
+      <p className="salary-policy-note">
+        Absent and LOP days each deduct one daily salary rate (monthly salary ÷
+        calendar days). Paid weekly offs and PTO have no deduction.
+      </p>
       <details className="salary-context">
         <summary>Rates and policies used</summary>
         {line.salaryRateHistory.map((item) => (

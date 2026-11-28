@@ -41,6 +41,16 @@ function weeklyOffOn(staff: any, date: string) {
   );
 }
 
+export function salaryDeductionFor(
+  status: string,
+  dailyRate: number,
+  weeklyOffPaid = true,
+) {
+  if (status === "absent" || status === "lop") return dailyRate;
+  if (status === "weekly_off" && !weeklyOffPaid) return dailyRate;
+  return 0;
+}
+
 export async function calculateMonth(householdId: string, month: string) {
   const [year, monthNumber] = month.split("-").map(Number);
   const monthStart = `${month}-01`,
@@ -132,27 +142,28 @@ export async function calculateMonth(householdId: string, month: string) {
               : date > today
                 ? "future; not recorded"
                 : "unmarked; counted present";
-        let deduction = 0;
         grossSalary += dailyRate;
         if (status === "present") {
           counts.present += 1;
           if (!stored) counts.unmarkedPresentDays += 1;
         } else if (status === "absent") {
           counts.absent += 1;
-          deduction = dailyRate;
         } else if (status === "pto") counts.pto += 1;
         else if (status === "lop") {
           counts.lop += 1;
-          deduction = dailyRate;
         } else if (status === "weekly_off") {
           counts.weeklyOff += 1;
           if (weeklyOffPolicy.paid) counts.paidWeeklyOff += 1;
           else {
             counts.unpaidWeeklyOff += 1;
-            deduction = dailyRate;
           }
         } else if (status === "holiday") counts.holiday += 1;
         else if (status === "pending") counts.pendingAttendance += 1;
+        const deduction = salaryDeductionFor(
+          status,
+          dailyRate,
+          weeklyOffPolicy.paid,
+        );
         deductions += deduction;
         dailyBreakdown.push({
           date,

@@ -17,11 +17,13 @@ export function EntryTable({
   entries,
   edit,
   remove,
+  onRecordPayment,
   pageSize = 10,
 }: {
   entries: Entry[];
   edit: (e: Entry) => void;
   remove: (e: Entry) => void;
+  onRecordPayment?: (e: Entry) => void;
   pageSize?: number;
 }) {
   const [sortBy, setSortBy] = useState<EntrySort>("date"),
@@ -145,7 +147,26 @@ export function EntryTable({
                             ? ` · per ${e.unit}`
                             : ""}
                           {e.dueDate ? ` · Due ${dateLabel(e.dueDate)}` : ""}
+                          {onRecordPayment && e.type === "expense"
+                            ? ` · ${e.recurringExpenseId ? "Recurring" : "One-time"} · ${money(e.paidAmount ?? (e.status === "paid" ? e.amount : 0))} paid · ${money(e.outstanding ?? Math.max(0, e.amount - (e.paidAmount ?? (e.status === "paid" ? e.amount : 0))))} due`
+                            : ""}
                         </small>
+                        {onRecordPayment &&
+                        e.type === "expense" &&
+                        e.payments?.length ? (
+                          <details className="expense-payment-history">
+                            <summary>
+                              {e.payments.length} payment(s) recorded
+                            </summary>
+                            {e.payments.map((payment) => (
+                              <small key={payment._id}>
+                                {dateLabel(payment.date)} ·{" "}
+                                {money(payment.amount)}
+                                {payment.note ? ` · ${payment.note}` : ""}
+                              </small>
+                            ))}
+                          </details>
+                        ) : null}
                       </span>
                     </div>
                   </td>
@@ -158,7 +179,15 @@ export function EntryTable({
                     {e.type === "product" && e.unit ? ` / ${e.unit}` : ""}
                   </td>
                   <td data-label="Status">
-                    <StatusBadge status={e.status} />
+                    <div className="expense-status-cell">
+                      <StatusBadge status={e.status} />
+                      {onRecordPayment &&
+                        e.type === "expense" &&
+                        e.paymentStatus &&
+                        e.paymentStatus !== e.status && (
+                          <StatusBadge status={e.paymentStatus} />
+                        )}
+                    </div>
                   </td>
                   <td data-label="Actions">
                     <div className="row-actions">
@@ -170,10 +199,38 @@ export function EntryTable({
                       </button>
                       <button
                         aria-label={`Delete ${e.name}`}
+                        disabled={
+                          onRecordPayment !== undefined &&
+                          e.type === "expense" &&
+                          ((e.paidAmount || 0) > 0 || e.status === "paid")
+                        }
+                        title={
+                          onRecordPayment !== undefined &&
+                          e.type === "expense" &&
+                          ((e.paidAmount || 0) > 0 || e.status === "paid")
+                            ? "Expenses with payment history cannot be deleted"
+                            : undefined
+                        }
                         onClick={() => remove(e)}
                       >
                         Delete
                       </button>
+                      {onRecordPayment &&
+                        e.type === "expense" &&
+                        (e.outstanding ??
+                          Math.max(
+                            0,
+                            e.amount -
+                              (e.paidAmount ??
+                                (e.status === "paid" ? e.amount : 0)),
+                          )) > 0 && (
+                          <button
+                            aria-label={`Record payment for ${e.name}`}
+                            onClick={() => onRecordPayment(e)}
+                          >
+                            Pay
+                          </button>
+                        )}
                     </div>
                   </td>
                 </tr>

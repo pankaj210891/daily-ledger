@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ledgerQueries } from "../queries";
 import { api, Entry, EntryInput, SessionExpiredError } from "../api";
-import { householdMonthKey } from "../lib/formatters";
+import { householdDateKey, householdMonthKey } from "../lib/formatters";
 import { useOverviewData } from "./useOverviewData";
 import { useSession } from "./useSession";
 import {
@@ -126,13 +126,14 @@ export function useLedgerApp() {
     () => entries.filter((e) => householdMonthKey(e.date) === selectedMonth),
     [entries, selectedMonth],
   );
-  const spend = monthEntries
-    .filter(
-      (e) =>
-        ["expense", "bill", "salary", "delivery"].includes(e.type) &&
-        !["pending", "upcoming"].includes(e.status),
-    )
-    .reduce((a, e) => a + e.amount, 0);
+  const spend = monthEntries.reduce((total, entry) => {
+    if (!["expense", "bill", "salary", "delivery"].includes(entry.type))
+      return total;
+    if (["pending", "upcoming"].includes(entry.status)) {
+      return entry.type === "expense" ? total + (entry.paidAmount || 0) : total;
+    }
+    return total + entry.amount;
+  }, 0);
   const reportEntries = useMemo(
     () => filtered.filter((e) => householdMonthKey(e.date) === selectedMonth),
     [filtered, selectedMonth],
@@ -172,7 +173,17 @@ export function useLedgerApp() {
     setPaymentBusy(true);
     setPaymentError("");
     try {
-      await api.updateEntry(payingEntry._id, { status: "paid" });
+      if (payingEntry.type === "expense") {
+        await api.recordExpensePayment(payingEntry._id, {
+          amount:
+            payingEntry.outstanding ??
+            Math.max(0, payingEntry.amount - (payingEntry.paidAmount || 0)),
+          date: householdDateKey(new Date()),
+          note: "Recorded from dashboard",
+        });
+      } else {
+        await api.updateEntry(payingEntry._id, { status: "paid" });
+      }
       await load();
       notify(`${payingEntry.name} marked paid`);
       setPayingEntry(null);
@@ -196,9 +207,10 @@ export function useLedgerApp() {
       quantity: Number(form.get("quantity") || 0),
       unit: String(form.get("unit") || ""),
       date: String(form.get("date")),
-      status: String(form.get("status") || "recorded"),
       notes: String(form.get("notes") || ""),
     };
+    const status = form.get("status");
+    if (status !== null) payload.status = String(status);
     const due = String(form.get("dueDate") || "");
     if (due) payload.dueDate = due;
     try {

@@ -8,6 +8,7 @@ export function EntryForm({
   active,
   entry,
   initialType,
+  initialDate,
   products,
   close,
   save,
@@ -15,6 +16,7 @@ export function EntryForm({
   active: Section;
   entry: Entry | null;
   initialType: string;
+  initialDate?: string;
   products: Entry[];
   close: () => void;
   save: (e: FormEvent<HTMLFormElement>) => void;
@@ -46,15 +48,17 @@ export function EntryForm({
             : type === "delivery"
               ? "Delivery date"
               : type === "expense"
-                ? "Payment date"
+                ? "Expense date"
                 : type === "bill"
                   ? "Bill date"
                   : "Date",
     statusOptions =
       type === "attendance"
         ? ["present", "absent"]
-        : ["recorded", "pending", "paid", "upcoming"],
-    showStatus = !["product", "staff"].includes(type);
+        : type === "expense"
+          ? ["recorded", "pending", "upcoming"]
+          : ["recorded", "pending", "paid", "upcoming"],
+    showStatus = !["product", "staff", "expense"].includes(type);
   function changeName(value: string) {
     setName(value);
     if (type === "delivery") {
@@ -183,7 +187,7 @@ export function EntryForm({
                 step="0.01"
                 defaultValue={entry?.amount || ""}
                 placeholder="0.00"
-                required={type === "product"}
+                required={type === "product" || type === "expense"}
               />
               {type === "delivery" && (
                 <small>
@@ -235,13 +239,15 @@ export function EntryForm({
               type="date"
               required
               defaultValue={
-                entry?.date?.slice(0, 10) || householdDateKey(new Date())
+                entry?.date?.slice(0, 10) ||
+                initialDate ||
+                householdDateKey(new Date())
               }
             />
           </label>
-          {["bill", "salary"].includes(type) && (
+          {["bill", "salary", "expense"].includes(type) && (
             <label>
-              Due date
+              {type === "expense" ? "Due date (optional)" : "Due date"}
               <input
                 name="dueDate"
                 type="date"
