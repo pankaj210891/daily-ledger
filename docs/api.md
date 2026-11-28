@@ -43,6 +43,21 @@ These routes require `Authorization: Bearer <accessToken>` and derive the househ
 
 Product schedules support daily, selected weekdays (Sunday=0 through Saturday=6), or every X days, with a separate expected quantity per time slot. The selected `startsOn` date controls the first schedule date, including when it is in the past; an open-ended schedule has no automatic end date. On initial product creation, the starting rate defaults to the earliest schedule start (or today if there is no schedule). Scheduled date and rate effective date are date-only keys in the household’s initial Asia/Kolkata timezone. Schedule changes do not rewrite already generated entries; their quantity, product name and unit are snapshots.
 
+Products may have an optional `defaultVendorId`. Generated scheduled entries snapshot that vendor and name; each delivery part can override it with `vendorId` (or `null` to clear it). Delivery part vendor names are retained as historical snapshots. Vendor records are household-scoped and archived rather than deleted. When a delivery is created or corrected, an automatic message is attempted only if that vendor has `autoDeliveryMessages` enabled; the selected `deliveryMessageChannel` is `whatsapp` or `sms`. Message status is returned and saved as `not_sent`, `sent`, `simulated`, `failed`, or `not_configured`.
+
+## Vendors and vendor reports
+
+These routes require a bearer access token and derive the household from the verified token. Vendor names are unique within a household. Phone numbers must use E.164 format when supplied; a phone is required to enable automatic delivery messages. Email is optional and required only to send a monthly report.
+
+| Method | Path                          | Purpose                                                                                                  |
+| ------ | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| GET    | `/vendors`                    | List active and archived household vendors and message-provider readiness                                |
+| POST   | `/vendors`                    | Create a vendor (`name`, optional `phone` and `email`, `autoDeliveryMessages`, `deliveryMessageChannel`) |
+| PATCH  | `/vendors/:id`                | Update vendor details or archive/restore it with `isActive`                                              |
+| POST   | `/vendors/:id/monthly-report` | Email a PDF report for `{ "month": "YYYY-MM" }` to the vendor's saved email                              |
+
+Monthly reports include delivery parts whose actual receipt date falls within the selected month. PDF generation occurs in the API; Resend sends the attachment. Without Resend configuration in development, sending is simulated. Delivery messages use `MESSAGE_DELIVERY_MODE=mock` for local development or `twilio` with Twilio credentials and channel senders for real delivery. Provider secrets must be configured as server environment variables.
+
 Monthly bill totals charge only delivered quantity, using the rate effective on the scheduled date. Expected quantity is a guide; actual delivery parts may exceed it, and the full quantity received is billed. Late delivery parts remain attached to their original scheduled date, so they affect that original month when recorded. Pending or partial balances stay open on that date; their estimated value is shown separately from delivered charges. Skipped, cancelled and zero-consumption entries are not billed; their unfulfilled quantity is reported as closed quantity so expected quantity reconciles to delivered, open and closed quantity. Generic `/entries` records remain stored separately and are not automatically imported into these domain models.
 
 ## Staff, attendance and salary

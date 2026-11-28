@@ -160,6 +160,7 @@ export interface Product {
   isActive: boolean;
   rates: ProductRate[];
   schedules: ProductSchedule[];
+  defaultVendorId?: string | null;
   currentRate: number | null;
   currentRateEffectiveFrom: string | null;
 }
@@ -169,22 +170,49 @@ export interface ProductInput {
   rate: number;
   rateEffectiveFrom?: string;
   schedules: ProductSchedule[];
+  defaultVendorId?: string | null;
 }
 export interface ProductPatch {
   name?: string;
   unit?: string;
   isActive?: boolean;
   schedules?: ProductSchedule[];
+  defaultVendorId?: string | null;
+}
+export interface Vendor {
+  _id: string;
+  name: string;
+  phone: string;
+  email: string;
+  autoDeliveryMessages: boolean;
+  deliveryMessageChannel: "whatsapp" | "sms";
+  isActive: boolean;
+}
+export type VendorInput = Omit<Vendor, "_id" | "isActive">;
+export interface VendorList {
+  vendors: Vendor[];
+  messaging: {
+    mode: "mock" | "twilio";
+    smsConfigured: boolean;
+    whatsappConfigured: boolean;
+  };
 }
 export interface DeliveryPart {
   _id: string;
   quantity: number;
   actualDate: string;
   notes: string;
+  vendorId?: string | null;
+  vendorName?: string;
+  messageStatus?:
+    "not_sent" | "sent" | "simulated" | "failed" | "not_configured";
+  messageSentAt?: string | null;
 }
 export interface ScheduledDelivery {
   _id: string;
   productId: string;
+  vendorId?: string | null;
+  vendorName?: string;
   scheduleId: string;
   scheduledDate: string;
   timeSlot: TimeSlot;
@@ -495,6 +523,32 @@ export const api = {
       body: JSON.stringify({ token, password }),
     }),
   products: async () => (await request<{ data: Product[] }>("/products")).data,
+  vendors: async () =>
+    request<{ data: Vendor[]; messaging: VendorList["messaging"] }>("/vendors"),
+  createVendor: async (input: VendorInput) =>
+    (
+      await request<{ data: Vendor }>("/vendors", {
+        method: "POST",
+        body: JSON.stringify(input),
+      })
+    ).data,
+  updateVendor: async (
+    id: string,
+    patch: Partial<VendorInput> & { isActive?: boolean },
+  ) =>
+    (
+      await request<{ data: Vendor }>(`/vendors/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(patch),
+      })
+    ).data,
+  sendVendorMonthlyReport: async (id: string, month: string) =>
+    request<{
+      data: { sent: boolean; simulated: boolean; recordCount: number };
+    }>(`/vendors/${id}/monthly-report`, {
+      method: "POST",
+      body: JSON.stringify({ month }),
+    }),
   staff: async () => (await request<{ data: StaffMember[] }>("/staff")).data,
   createStaff: async (input: {
     name: string;
@@ -644,25 +698,31 @@ export const api = {
     ).data,
   addDeliveryPart: async (
     id: string,
-    input: { quantity: number; actualDate: string; notes?: string },
+    input: {
+      quantity: number;
+      actualDate: string;
+      notes?: string;
+      vendorId?: string | null;
+    },
   ) =>
-    (
-      await request<{ data: ScheduledDelivery }>(
-        `/scheduled-deliveries/${id}/deliveries`,
-        { method: "POST", body: JSON.stringify(input) },
-      )
-    ).data,
+    await request<{ data: ScheduledDelivery; messageStatus?: string }>(
+      `/scheduled-deliveries/${id}/deliveries`,
+      { method: "POST", body: JSON.stringify(input) },
+    ),
   updateDeliveryPart: async (
     id: string,
     recordId: string,
-    patch: { quantity?: number; actualDate?: string; notes?: string },
+    patch: {
+      quantity?: number;
+      actualDate?: string;
+      notes?: string;
+      vendorId?: string | null;
+    },
   ) =>
-    (
-      await request<{ data: ScheduledDelivery }>(
-        `/scheduled-deliveries/${id}/deliveries/${recordId}`,
-        { method: "PATCH", body: JSON.stringify(patch) },
-      )
-    ).data,
+    await request<{ data: ScheduledDelivery; messageStatus?: string }>(
+      `/scheduled-deliveries/${id}/deliveries/${recordId}`,
+      { method: "PATCH", body: JSON.stringify(patch) },
+    ),
   deleteDeliveryPart: (id: string, recordId: string) =>
     request<{ data: ScheduledDelivery }>(
       `/scheduled-deliveries/${id}/deliveries/${recordId}`,

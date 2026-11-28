@@ -17,6 +17,7 @@ import salaryRoutes from "./routes/salaries.js";
 import holidayRoutes from "./routes/holidays.js";
 import recurringExpenseRoutes from "./routes/recurringExpenses.js";
 import settingsRoutes from "./routes/settings.js";
+import vendorRoutes from "./routes/vendors.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 
 const app = express();
@@ -102,6 +103,7 @@ app.use("/api/v1/salaries", salaryRoutes);
 app.use("/api/v1/holidays", holidayRoutes);
 app.use("/api/v1/recurring-expenses", recurringExpenseRoutes);
 app.use("/api/v1/settings", settingsRoutes);
+app.use("/api/v1/vendors", vendorRoutes);
 app.use("/api/v1/health", healthRoutes);
 app.use(notFound);
 app.use(errorHandler);
