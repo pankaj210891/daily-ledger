@@ -80,7 +80,6 @@ router.post("/:id/deliveries", async (req, res, next) => {
     const entry = await ScheduledDelivery.findOne({ _id: req.params.id, householdId: req.auth!.householdId });
     if (!entry) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Scheduled delivery not found" } });
     if (!["pending", "partially_delivered"].includes(entry.status)) return res.status(409).json({ error: { code: "DELIVERY_CLOSED", message: "This scheduled delivery is already closed" } });
-    if (entry.deliveredQuantity + input.quantity > entry.expectedQuantity + 1e-9) return res.status(409).json({ error: { code: "QUANTITY_EXCEEDS_EXPECTED", message: "Delivered quantity cannot exceed the outstanding quantity" } });
     entry.deliveryRecords.push({ ...input, notes: input.notes || "" });
     updateStatus(entry);
     await entry.save();
@@ -99,8 +98,6 @@ router.patch("/:id/deliveries/:recordId", async (req, res, next) => {
     if (!entry) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Scheduled delivery not found" } });
     const record = entry.deliveryRecords.id(req.params.recordId);
     if (!record) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Delivery record not found" } });
-    const nextTotal = entry.deliveredQuantity - record.quantity + (input.quantity ?? record.quantity);
-    if (nextTotal > entry.expectedQuantity + 1e-9) return res.status(409).json({ error: { code: "QUANTITY_EXCEEDS_EXPECTED", message: "Delivered quantity cannot exceed the outstanding quantity" } });
     if (input.quantity !== undefined) record.quantity = input.quantity;
     if (input.actualDate !== undefined) record.actualDate = input.actualDate;
     if (input.notes !== undefined) record.notes = input.notes;
@@ -133,11 +130,16 @@ router.delete("/:id/deliveries/:recordId", async (req, res, next) => {
 router.post("/:id/:action", async (req, res, next) => {
   try {
     if (!validId(req.params.id)) return res.status(400).json({ error: { code: "INVALID_ID", message: "Invalid scheduled delivery id" } });
-    if (!["zero-consumption", "skip", "cancel"].includes(req.params.action)) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } });
+    if (!["zero-consumption", "skip", "cancel", "reopen"].includes(req.params.action)) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found" } });
     const { reason } = closeSchema.parse(req.body ?? {});
     const entry = await ScheduledDelivery.findOne({ _id: req.params.id, householdId: req.auth!.householdId });
     if (!entry) return res.status(404).json({ error: { code: "NOT_FOUND", message: "Scheduled delivery not found" } });
-    if (req.params.action === "zero-consumption") {
+    if (req.params.action === "reopen") {
+      if (entry.status !== "skipped") return res.status(409).json({ error: { code: "DELIVERY_NOT_SKIPPED", message: "Only a skipped delivery can be reopened" } });
+      entry.status = "pending";
+      entry.closeReason = "";
+      updateStatus(entry);
+    } else if (req.params.action === "zero-consumption") {
       if (entry.status !== "pending" || entry.deliveryRecords.length) return res.status(409).json({ error: { code: "DELIVERY_ALREADY_STARTED", message: "Zero consumption can only be recorded before any quantity is delivered" } });
       entry.status = "zero_consumption";
     } else {

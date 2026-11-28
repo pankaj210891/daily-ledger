@@ -614,6 +614,13 @@ export const api = {
         { method: "POST", body: JSON.stringify({ reason }) },
       )
     ).data,
+  reopenScheduledDelivery: async (id: string) =>
+    (
+      await request<{ data: ScheduledDelivery }>(
+        `/scheduled-deliveries/${id}/reopen`,
+        { method: "POST" },
+      )
+    ).data,
   prepareBill: async (month: string) =>
     (
       await request<{ data: MonthlyBill }>("/bills/prepare", {

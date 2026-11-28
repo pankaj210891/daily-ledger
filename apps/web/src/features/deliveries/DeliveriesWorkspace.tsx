@@ -24,11 +24,11 @@ function DeliveryPartForm({ delivery, part, onClose, onSaved }: { delivery: Sche
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to save delivery"); }
     finally { setBusy(false); }
   }
-  const remaining = delivery.expectedQuantity - delivery.deliveredQuantity + (part?.quantity || 0);
   return <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}><form className="quick-modal entry-form" role="dialog" aria-modal="true" aria-labelledby="delivery-part-title" onSubmit={submit}>
     <div className="modal-heading"><div><span className="eyebrow">{part ? "EDIT DELIVERY PART" : "RECORD DELIVERY"}</span><h2 id="delivery-part-title">{delivery.productName}</h2></div><button type="button" className="close-button" aria-label="Close delivery form" onClick={onClose}>×</button></div>
     <p className="dialog-context">Scheduled {dateLabel(delivery.scheduledDate)} · {timeSlotLabel[delivery.timeSlot]} · {delivery.expectedQuantity} {delivery.unit} expected</p>
-    <label>Delivered quantity ({delivery.unit})<input required type="number" min="0.01" max={remaining} step="0.01" value={quantity} onChange={event => setQuantity(event.target.value)} /></label>
+    <label>Delivered quantity ({delivery.unit})<input required type="number" min="0.01" step="0.01" value={quantity} onChange={event => setQuantity(event.target.value)} /></label>
+    <p className="form-hint">Expected quantity is a guide. Record the amount actually received, even if it is higher.</p>
     <label>Actual delivery date<input required type="date" value={actualDate} onChange={event => setActualDate(event.target.value)} /></label>
     <label>Notes (optional)<textarea rows={2} maxLength={1000} value={notes} onChange={event => setNotes(event.target.value)} /></label>
     <p className="form-hint">A late delivery remains billed against its scheduled date and that date’s rate.</p>
@@ -57,13 +57,20 @@ function CloseDeliveryForm({ delivery, onClose, onSaved }: { delivery: Scheduled
 }
 
 function DeliveryCard({ delivery, onRefresh }: { delivery: ScheduledDelivery; onRefresh: () => Promise<void> }) {
-  const [partForm, setPartForm] = useState<ScheduledDelivery["deliveryRecords"][number] | null | undefined>(undefined), [closeOpen, setCloseOpen] = useState(false), [error, setError] = useState("");
+  const [partForm, setPartForm] = useState<ScheduledDelivery["deliveryRecords"][number] | null | undefined>(undefined), [closeOpen, setCloseOpen] = useState(false), [error, setError] = useState(""), [reopening, setReopening] = useState(false);
   const isOpen = delivery.status === "pending" || delivery.status === "partially_delivered";
   async function removePart(recordId: string) {
     if (!window.confirm("Remove this delivery record? The scheduled quantity and bill will be recalculated.")) return;
     setError("");
     try { await api.deleteDeliveryPart(delivery._id, recordId); await onRefresh(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to remove delivery record"); }
+  }
+  async function reopen() {
+    if (!window.confirm("Undo the skip and reopen this scheduled delivery? You can then record what was actually received.")) return;
+    setError(""); setReopening(true);
+    try { await api.reopenScheduledDelivery(delivery._id); await onRefresh(); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "Unable to reopen scheduled delivery"); }
+    finally { setReopening(false); }
   }
   return <article className="scheduled-delivery-card">
     <div className="scheduled-delivery-head"><div><span className="scheduled-date">{dateLabel(delivery.scheduledDate)} · {timeSlotLabel[delivery.timeSlot]}</span><h3>{delivery.productName}</h3><p>Expected {delivery.expectedQuantity} {delivery.unit}</p></div><StatusBadge status={delivery.status} /></div>
@@ -72,6 +79,7 @@ function DeliveryCard({ delivery, onRefresh }: { delivery: ScheduledDelivery; on
     {delivery.deliveryRecords.length > 0 && <div className="delivery-part-list"><strong>Delivery parts</strong>{delivery.deliveryRecords.map(part => <div className="delivery-part" key={part._id}><span>{part.quantity} {delivery.unit} · actual {dateLabel(part.actualDate)}{part.notes ? ` · ${part.notes}` : ""}</span><span><button onClick={() => setPartForm(part)}>Edit</button><button onClick={() => void removePart(part._id)}>Remove</button></span></div>)}</div>}
     {error && <div className="form-error" role="alert">{error}</div>}
     {isOpen && <div className="scheduled-delivery-actions"><button className="button button-primary" onClick={() => setPartForm(null)}>＋ Record part</button><button className="button button-secondary" onClick={() => setCloseOpen(true)}>Close / skip</button></div>}
+    {delivery.status === "skipped" && <div className="scheduled-delivery-actions"><button className="button button-secondary" disabled={reopening} onClick={() => void reopen()}>{reopening ? "Reopening…" : "Undo skip and reopen"}</button></div>}
     {partForm !== undefined && <DeliveryPartForm delivery={delivery} part={partForm || undefined} onClose={() => setPartForm(undefined)} onSaved={onRefresh} />}
     {closeOpen && <CloseDeliveryForm delivery={delivery} onClose={() => setCloseOpen(false)} onSaved={onRefresh} />}
   </article>;
@@ -87,6 +95,7 @@ function MobileDeliveryDetail({ delivery, onBack, onRefresh }: { delivery: Sched
   const [reason, setReason] = useState("");
   const [removeId, setRemoveId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [error, setError] = useState("");
   const isOpen = ["pending", "partially_delivered"].includes(delivery.status);
   function startPart(correction?: ScheduledDelivery["deliveryRecords"][number]) {
@@ -94,8 +103,7 @@ function MobileDeliveryDetail({ delivery, onBack, onRefresh }: { delivery: Sched
   }
   async function savePart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const amount = Number(quantity);
-    const remaining = delivery.expectedQuantity - delivery.deliveredQuantity + (part?.quantity || 0);
-    if (!Number.isFinite(amount) || amount <= 0 || amount > remaining) { setError(`Enter a quantity greater than zero and no more than ${remaining} ${delivery.unit}.`); return; }
+    if (!Number.isFinite(amount) || amount <= 0) { setError("Enter a quantity greater than zero."); return; }
     setBusy(true); setError("");
     try {
       const input = { quantity: amount, actualDate, notes };
@@ -116,6 +124,13 @@ function MobileDeliveryDetail({ delivery, onBack, onRefresh }: { delivery: Sched
     catch (issue) { setError(issue instanceof Error ? issue.message : "Unable to update delivery status."); }
     finally { setBusy(false); }
   }
+  async function reopenDelivery() {
+    if (!window.confirm("Undo the skip and reopen this scheduled delivery? You can then record what was actually received.")) return;
+    setReopening(true); setError("");
+    try { await api.reopenScheduledDelivery(delivery._id); await onRefresh(); }
+    catch (issue) { setError(issue instanceof Error ? issue.message : "Unable to reopen delivery."); }
+    finally { setReopening(false); }
+  }
   return <div className="mobile-delivery-detail" role="region" aria-label={`${delivery.productName} scheduled delivery`}>
     <button className="mobile-delivery-back" onClick={onBack}>‹&nbsp; Deliveries</button>
     <div className="mobile-delivery-heading"><span>SCHEDULED DELIVERY</span><h1>{delivery.productName}</h1><p>{dateLabel(delivery.scheduledDate)} · {timeSlotLabel[delivery.timeSlot]}</p></div>
@@ -123,7 +138,8 @@ function MobileDeliveryDetail({ delivery, onBack, onRefresh }: { delivery: Sched
     {delivery.deliveryRecords.length > 0 && <section className="panel mobile-delivery-detail-panel"><h2>Recorded delivery parts</h2>{delivery.deliveryRecords.map(item => <div className="mobile-recorded-part" key={item._id}><div><strong>{dateLabel(item.actualDate)}</strong><span>{item.quantity} {delivery.unit}</span>{item.notes && <small>{item.notes}</small>}</div>{removeId === item._id ? <div className="mobile-remove-confirm"><span>Remove this record and recalculate quantity?</span><div><button onClick={() => setRemoveId("")}>Keep</button><button disabled={busy} onClick={() => void removePart()}>Remove</button></div></div> : <div className="mobile-recorded-part-actions"><button onClick={() => startPart(item)}>Correct</button><button onClick={() => setRemoveId(item._id)}>Remove</button></div>}</div>)}</section>}
     {error && <div className="api-error" role="alert">{error}</div>}
     {isOpen && <section className="panel mobile-delivery-detail-panel"><h2>Close or skip this delivery</h2><p>{delivery.deliveredQuantity > 0 ? `${delivery.deliveredQuantity} ${delivery.unit} delivered; ${Math.max(0, delivery.expectedQuantity - delivery.deliveredQuantity)} ${delivery.unit} remains. Closing waives the outstanding quantity.` : "Record zero consumption, skip this schedule, or cancel it."}</p>{closeAction ? <><label className="mobile-delivery-field">Reason (optional)<textarea rows={3} value={reason} onChange={event => setReason(event.target.value)} /></label><button className="mobile-delivery-action primary" disabled={busy} onClick={() => void closeDelivery()}>{busy ? "Saving…" : closeAction === "zero-consumption" ? "Record zero" : closeAction === "skip" ? "Skip delivery" : "Cancel delivery"}</button><button className="mobile-delivery-action" onClick={() => setCloseAction(null)}>Keep open</button></> : <div className="mobile-delivery-close-actions">{delivery.status === "pending" && delivery.deliveryRecords.length === 0 && <button onClick={() => setCloseAction("zero-consumption")}>Zero consumption</button>}<button onClick={() => setCloseAction("skip")}>Skip</button><button className="danger" onClick={() => setCloseAction("cancel")}>Cancel</button></div>}</section>}
-    {(isOpen || formOpen) && <section className="panel mobile-delivery-detail-panel"><h2>{formOpen && part ? "Correct a delivery part" : "Record a delivery"}</h2><form className="mobile-delivery-form" onSubmit={savePart}><label>Quantity delivered ({delivery.unit})<input required type="number" min="0.01" max={delivery.expectedQuantity - delivery.deliveredQuantity + (part?.quantity || 0)} step="0.01" value={quantity} onChange={event => setQuantity(event.target.value)} placeholder={`Up to ${Math.max(0, delivery.expectedQuantity - delivery.deliveredQuantity + (part?.quantity || 0))} ${delivery.unit}`} /></label><label>Actual delivery date<input required type="date" value={actualDate} onChange={event => setActualDate(event.target.value)} /></label><label>Notes (optional)<textarea rows={3} value={notes} onChange={event => setNotes(event.target.value)} /></label>{error && <div className="form-error" role="alert">{error}</div>}{formOpen && <button type="button" className="mobile-delivery-action" onClick={() => setFormOpen(false)}>Cancel correction</button>}<button className="mobile-delivery-action primary" disabled={busy}>{busy ? "Saving…" : part ? "Save correction" : "Save delivery part"}</button></form></section>}
+    {(isOpen || formOpen) && <section className="panel mobile-delivery-detail-panel"><h2>{formOpen && part ? "Correct a delivery part" : "Record a delivery"}</h2><form className="mobile-delivery-form" onSubmit={savePart}><label>Quantity delivered ({delivery.unit})<input required type="number" min="0.01" step="0.01" value={quantity} onChange={event => setQuantity(event.target.value)} placeholder={`Actual quantity received in ${delivery.unit}`} /></label><p className="form-hint">Expected quantity is a guide. Record the amount actually received, even if it is higher.</p><label>Actual delivery date<input required type="date" value={actualDate} onChange={event => setActualDate(event.target.value)} /></label><label>Notes (optional)<textarea rows={3} value={notes} onChange={event => setNotes(event.target.value)} /></label>{error && <div className="form-error" role="alert">{error}</div>}{formOpen && <button type="button" className="mobile-delivery-action" onClick={() => setFormOpen(false)}>Cancel correction</button>}<button className="mobile-delivery-action primary" disabled={busy}>{busy ? "Saving…" : part ? "Save correction" : "Save delivery part"}</button></form></section>}
+    {delivery.status === "skipped" && <section className="panel mobile-delivery-detail-panel"><h2>Delivery was skipped</h2><p>Undo the skip to reopen this scheduled delivery and record what was actually received.</p><button className="mobile-delivery-action primary" disabled={reopening} onClick={() => void reopenDelivery()}>{reopening ? "Reopening…" : "Undo skip and reopen"}</button></section>}
   </div>;
 }
 
