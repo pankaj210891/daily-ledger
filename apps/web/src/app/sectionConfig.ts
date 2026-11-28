@@ -2,6 +2,7 @@ export type Section =
   | "Overview"
   | "Deliveries"
   | "Products & Rates"
+  | "Vendors"
   | "Monthly Bills"
   | "Staff & Attendance"
   | "Salary Management"
@@ -13,6 +14,7 @@ const sectionSlugs: Record<Section, string> = {
   Overview: "overview",
   Deliveries: "deliveries",
   "Products & Rates": "products-rates",
+  Vendors: "vendors",
   "Staff & Attendance": "staff-attendance",
   "Monthly Bills": "monthly-bills",
   "Salary Management": "salary-management",
@@ -41,6 +43,7 @@ export const groups: {
     items: [
       { name: "Deliveries", icon: "◷", type: "delivery" },
       { name: "Products & Rates", icon: "▤", type: "product" },
+      { name: "Vendors", icon: "♧" },
       { name: "Staff & Attendance", icon: "♙", type: "staff" },
     ],
   },
@@ -74,6 +77,11 @@ export const mobileHeadings: Record<
     title: "Products & rates",
     subtitle:
       "Manage household products, delivery schedules, and rate history.",
+  },
+  Vendors: {
+    eyebrow: "DAILY OPERATIONS",
+    title: "Vendors",
+    subtitle: "Manage suppliers, delivery messages, and monthly reports.",
   },
   "Monthly Bills": {
     eyebrow: "FINANCES",

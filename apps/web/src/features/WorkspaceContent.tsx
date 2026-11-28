@@ -23,6 +23,7 @@ import { StaffWorkspace } from "./staff/StaffWorkspace";
 import { SalaryWorkspace } from "./staff/SalaryWorkspace";
 import { MonthlyReport, StatusFilter } from "./reports/MonthlyReport";
 import { SettingsWorkspace } from "./settings/SettingsWorkspace";
+import { VendorsWorkspace } from "./vendors/VendorsWorkspace";
 import { EntryTable } from "./entries/EntryTable";
 import { featureLimitations } from "./dashboard/DashboardWidgets";
 import { OverviewWorkspace } from "./dashboard/OverviewWorkspace";
@@ -114,6 +115,12 @@ export function WorkspaceContent(props: {
               title: "Salary management",
               description: "Attendance-based salary estimates",
               icon: "₹",
+            },
+            {
+              name: "Vendors" as Section,
+              title: "Vendors",
+              description: "Manage contacts and send monthly delivery reports",
+              icon: "♧",
             },
             {
               name: "Products & Rates" as Section,
@@ -216,6 +223,8 @@ export function WorkspaceContent(props: {
           onSave={onSaveSettings}
           onSignOut={() => void onSignOut()}
         />
+      ) : active === "Vendors" ? (
+        <VendorsWorkspace month={selectedMonth} />
       ) : active === "Products & Rates" ? (
         <ProductsWorkspace
           products={products}
