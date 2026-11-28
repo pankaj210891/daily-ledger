@@ -75,16 +75,16 @@ For local development, copy `apps/api/.env.example` to `apps/api/.env`, put the 
 
 Password reset emails use Resend. Create an API key, verify your sending domain/address with Resend, then set `RESEND_API_KEY` and `EMAIL_FROM` (for example, `Daily Ledger <accounts@your-domain.com>`) in `apps/api/.env` and set `WEB_ORIGIN` to the exact web app origin. Without email settings, development writes a reset URL to the API terminal for local use; production requires email settings and never returns a reset token in the API response. Reset tokens are stored as SHA-256 hashes, expire after 30 minutes, and can only be used once. A successful reset revokes all existing refresh sessions for that account.
 
-Sign-in passwords appear in the request body in the browser's own developer tools because the browser submits them for server-side verification. This app does not log those bodies or store raw passwords; it stores an Argon2id hash. Use HTTPS for deployed web and API origins so the request is encrypted in transit. The local development URL uses HTTP only on localhost. Production web builds require `VITE_API_URL` to be set to the API's HTTPS base URL (for example, `https://api.example.com/api/v1`).
+Sign-in passwords appear in the request body in the browser's own developer tools because the browser submits them for server-side verification. This app does not log those bodies or store raw passwords; it stores an Argon2id hash. Use HTTPS for deployed web and API origins so the request is encrypted in transit. The local development URL uses HTTP only on localhost. Production web builds use the same-origin Vercel API rewrite and do not need `VITE_API_URL`.
 
-Signup creates a household and its owner. Refresh tokens are random opaque values; only SHA-256 hashes are stored. Passwords use Argon2id. Access JWTs are short-lived. The refresh cookie is HttpOnly, Secure in production and SameSite=Lax.
+Signup creates a household and its owner. Refresh tokens are random opaque values; only SHA-256 hashes are stored. Passwords use Argon2id. Access JWTs are short-lived. The refresh cookie is HttpOnly, Secure in production and SameSite=Lax. The web app proxies `/api/v1` through its own Vercel domain so browsers treat refresh cookies as first-party. Cookie-authenticated endpoints reject requests from untrusted browser origins.
 
 ## Security notes / production checklist
 
 - Set a unique 32+ character `JWT_ACCESS_SECRET`; never commit secrets.
 - Configure exact `WEB_ORIGIN`; do not use wildcard credentialed CORS.
 - Deploy only behind HTTPS.
-- Add CSRF token/origin validation for cookie-authenticated refresh/signout flows before production. The current cookie is SameSite=Lax; add a synchronizer/double-submit CSRF design if cross-site deployment is required.
+- Keep `WEB_ORIGIN` set to the exact production web origin; cookie-authenticated signup, signin, refresh and signout requests validate browser origins against it.
 - Add email verification and password reset before public launch.
 - Add household-scoped authorization to every future resource query; never trust household IDs from request bodies.
 - Add account lockout/abuse monitoring, audit logs, backup/restore drills and security headers review.
@@ -96,7 +96,7 @@ Signup creates a household and its owner. Refresh tokens are random opaque value
 
 Create two Vercel projects from this repository:
 
-1. Web project root directory: `apps/web`; build command `npm run build:web` (configure workspace install/build appropriately); output directory `dist`. The `apps/web/vercel.json` rewrite sends client-side routes such as `/overview` to the SPA entrypoint so refreshing a route works. Set `VITE_API_URL` to the deployed API's HTTPS base URL at build time.
+1. Web project root directory: `apps/web`; build command `npm run build:web` (configure workspace install/build appropriately); output directory `dist`. The `apps/web/vercel.json` rewrites `/api/v1/*` through the API project and sends client-side routes such as `/overview` to the SPA entrypoint. Production web builds use this same-origin API path; local development can set `VITE_API_URL` to the API's HTTPS base URL.
 2. API project root directory: `apps/api`; use `vercel.json` and `api/index.ts` as the serverless entrypoint. Set `MONGODB_URI`, `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL`, `REFRESH_TOKEN_TTL_DAYS`, `COOKIE_NAME`, `WEB_ORIGIN`, `RESEND_API_KEY`, `EMAIL_FROM`, `NODE_ENV=production`.
 
 For the npm workspaces monorepo, enable Vercel's workspace/root-directory support and ensure shared workspace packages are included when introduced. Test preview deployments before production. Vercel Functions are request-driven: do not run a persistent Express listener or in-memory scheduler there. Scheduled reminders need Vercel Cron or another external scheduler and idempotent database jobs.

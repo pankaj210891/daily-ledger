@@ -11,14 +11,14 @@ export type {
 
 const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
 function apiBase() {
-  const value =
-    configuredApiUrl ||
-    (import.meta.env.DEV
-      ? `http://${window.location.hostname || "localhost"}:4000/api/v1`
-      : "");
+  let value = "";
+  if (import.meta.env.PROD) value = `${window.location.origin}/api/v1`;
+  else if (configuredApiUrl) value = configuredApiUrl;
+  else if (import.meta.env.DEV)
+    value = `http://${window.location.hostname || "localhost"}:4000/api/v1`;
   if (!value)
     throw new Error(
-      "Set VITE_API_URL to the HTTPS URL of the Daily Ledger API before building for production.",
+      "Set VITE_API_URL to an absolute API URL for this environment.",
     );
   let parsed: URL;
   try {

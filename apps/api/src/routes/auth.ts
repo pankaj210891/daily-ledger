@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import { z } from "zod";
 import argon2 from "argon2";
 import crypto from "node:crypto";
@@ -29,8 +29,20 @@ function accessToken(user: { _id: unknown; householdId: unknown; role: string })
 }
 function hashToken(token: string) { return crypto.createHash("sha256").update(token).digest("hex"); }
 function cookieOptions() {
-  return { httpOnly: true, secure: env.NODE_ENV === "production", sameSite: "lax" as const,
-    path: "/api/v1/auth", maxAge: env.REFRESH_TOKEN_TTL_DAYS * 86400000 };
+  return {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "lax" as const,
+    path: "/api/v1/auth",
+    maxAge: env.REFRESH_TOKEN_TTL_DAYS * 86400000,
+  };
+}
+function requireTrustedCookieOrigin(req: Request, res: Response, next: NextFunction) {
+  const origin = req.get("origin");
+  if (env.NODE_ENV === "production" && origin && origin !== env.WEB_ORIGIN) {
+    return res.status(403).json({ error: { code: "UNTRUSTED_ORIGIN", message: "Request origin is not allowed" } });
+  }
+  next();
 }
 async function createRefreshToken(user: any, req: any) {
   const raw = crypto.randomBytes(48).toString("base64url");
@@ -60,7 +72,7 @@ async function rotateMobileSession(value: string, req: any) {
   return user ? { user, ...await issueMobileSession(user, req) } : null;
 }
 
-router.post("/signup", async (req, res, next) => {
+router.post("/signup", requireTrustedCookieOrigin, async (req, res, next) => {
   try {
     const input = signupSchema.parse(req.body);
     const email = input.email.toLowerCase();
@@ -75,7 +87,7 @@ router.post("/signup", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post("/signin", async (req, res, next) => {
+router.post("/signin", requireTrustedCookieOrigin, async (req, res, next) => {
   try {
     const input = signinSchema.parse(req.body);
     const user = await User.findOne({ email: input.email.toLowerCase(), isActive: true }).select("+passwordHash");
@@ -133,7 +145,7 @@ router.post("/reset-password", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post("/refresh", async (req, res, next) => {
+router.post("/refresh", requireTrustedCookieOrigin, async (req, res, next) => {
   try {
     const value = req.cookies?.[env.COOKIE_NAME] as string | undefined;
     if (!value || !value.includes(".")) return res.status(401).json({ error: { code: "INVALID_SESSION", message: "Sign in again" } });
@@ -152,7 +164,7 @@ router.post("/refresh", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-router.post("/signout", async (req, res, next) => {
+router.post("/signout", requireTrustedCookieOrigin, async (req, res, next) => {
   try {
     const value = req.cookies?.[env.COOKIE_NAME] as string | undefined;
     if (value?.includes(".")) {
